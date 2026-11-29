@@ -18,6 +18,7 @@ import { helpFor } from "./symbolHelp.js";
 import { translateSqliteError } from "./translate.js";
 import { icon } from "./icons.js";
 import { loadLernpfadUrl, nameFromUrl, readLernpfadFile, titleOf, vorlageOf, withStorageShim } from "./lernpfad.js";
+import { ProbeBridge } from "./probeapp.js";
 
 type View = "code" | "lernpfad" | "tabellen";
 
@@ -74,6 +75,8 @@ class App {
     private lpStateTimer: any = null;
     /** Lernpfad-Editor (PathFinder) im Lernpfad-Bereich geöffnet? */
     private editorOpen = false;
+    /** QPad als probe-App (?probeapp=1): probe hält den Stand, siehe probeapp.ts */
+    probe: ProbeBridge | null = null;
 
     async start() {
         this.setupViewport();
@@ -95,6 +98,13 @@ class App {
         this.buildSymbolBar();
         this.loadTemplates();
 
+        // probe-App: kein eigener Speicher, keine Projekte und Lernpfade – probe schickt Stand und Aufgaben
+        if (ProbeBridge.wanted()) {
+            this.probe = new ProbeBridge(this);
+            await this.probe.start();
+            $("#loading")?.remove();
+            return;
+        }
         try { (navigator as any).storage?.persist?.(); } catch (e) { }
 
         // Projekt aus URL (für Lehrkräfte: ?projekt=datei.sqlprojekt.json oder ?vorlage=datenbank.sqLite,
@@ -169,6 +179,7 @@ class App {
 
     /** markiert das Projekt als geändert und speichert verzögert */
     touch() {
+        this.probe?.changed();
         this.project.modified = Date.now();
         this.renderSaveState();
         clearTimeout(this.saveTimer);
@@ -177,6 +188,7 @@ class App {
 
     async saveLocal() {
         clearTimeout(this.saveTimer);
+        if (this.probe) return;
         try {
             await LocalStore.save(this.project);
             $("#savedLocal").textContent = "lokal gesichert";
@@ -356,6 +368,7 @@ class App {
                     const err = this.editor.module.getSortedAndFilteredErrors().find(e => e.level == "error" &&
                         e.position.line >= st.from.line && e.position.line <= st.to.line);
                     out.push(this.renderError(st, (err ? `Zeile ${err.position.line}: ${err.text} – ` : "") + "Die Anweisung wurde nicht ausgeführt."));
+                    this.probe?.executed("error", st.sql);
                     continue;
                 }
                 try {
@@ -365,6 +378,7 @@ class App {
                         const results = await this.db.exec(sql);
                         const last = results.pop() ?? null;
                         out.push(this.renderResult(st.sql, last, st.resultTypes));
+                        this.probe?.executed("select", st.sql, undefined, last);
                         this.postToLernpfad({ type: "qpad-executed", sql: st.sql, columns: last?.columns ?? [], values: (last?.values ?? []).slice(0, 2000) });
                     } else {
                         const sql = new StatementCleaner().clean(st);
@@ -373,9 +387,11 @@ class App {
                         if (!isDataOnly(st)) schemaChanged = true;
                         const changes = (await this.db.exec("select changes()"))[0]?.values?.[0]?.[0] ?? 0;
                         out.push(this.renderMessage(st, changes));
+                        this.probe?.executed("change", st.sql, sql, null, kindOf(st));
                     }
                 } catch (e) {
                     out.push(this.renderError(st, translateSqliteError(String(e))));
+                    this.probe?.executed("error", st.sql);
                 }
             }
         } finally {
@@ -396,6 +412,7 @@ class App {
 
         const ms = Math.round(performance.now() - t0);
         this.showResults(out, [], ms);
+        await this.probe?.afterRun();
     }
 
     renderError(st: SQLStatement, msg: string): HTMLElement {
@@ -544,6 +561,7 @@ class App {
         if (!snap) { this.toast("Es gibt noch keine Datenänderung (insert, update, delete, create …), die rückgängig gemacht werden kann."); return; }
         await this.db.open(snap);
         await this.flushDatabase();
+        this.probe?.undoMods();
         this.renderSchema();
         this.editor.compileNow();
         this.touch();
@@ -553,7 +571,8 @@ class App {
 
     async resetDatabase() {
         if (!confirm(`Datenbank auf den Ausgangszustand („${this.project.templateName}“) zurücksetzen? Alle Änderungen an den Daten gehen verloren. Deine Skripte bleiben erhalten.`)) return;
-        this.dbUndo.push(await this.db.export());
+        if (this.probe) { this.dbUndo = []; this.probe.resetMods(); } // probe: der Stand kennt nur die Änderungen seit der Vorlage
+        else this.dbUndo.push(await this.db.export());
         await this.db.open(this.project.template);
         await this.flushDatabase();
         this.renderSchema();
@@ -673,6 +692,7 @@ class App {
     }
 
     renameProject() {
+        if (this.probe) return;
         const n = prompt("Name des Projekts:", this.project.name);
         if (n && n.trim() && n.trim() != this.project.name) {
             this.project.name = n.trim();
@@ -788,6 +808,7 @@ class App {
             const opened = await openFile(bytes, t.file, this.db, msg => this.showWait(msg));
             if (opened.kind != "database") throw new Error("Die Vorlage ist keine Datenbank.");
             await this.useDatabase(opened.data, t.name, opened.errors);
+            if (t.file) this.probe?.setDb(t.file, t.name);
         } catch (e: any) {
             alert(e?.message ?? String(e));
             await this.db.open(this.project.database);
@@ -1706,6 +1727,13 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyThe
 
 function isModifying(st: SQLStatement): boolean {
     return st.ast != null && st.ast.type != TokenType.keywordSelect && st.ast.type != TokenType.omittedeStatement;
+}
+
+/** Art einer Anweisung (für die Ereignisse der probe-App) */
+function kindOf(st: SQLStatement): string {
+    const t = st.ast?.type;
+    return t == TokenType.keywordInsert ? "insert" : t == TokenType.keywordUpdate ? "update" : t == TokenType.keywordDelete ? "delete"
+        : t == TokenType.keywordCreate ? "create" : t == TokenType.keywordDrop ? "drop" : t == TokenType.keywordAlter ? "alter" : "other";
 }
 
 function isDataOnly(st: SQLStatement): boolean {

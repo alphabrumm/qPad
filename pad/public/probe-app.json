@@ -1,0 +1,102 @@
+{
+ "name": "QPad",
+ "icon": "🗄",
+ "version": "1",
+ "beschreibung": "SQL-Werkstatt fürs iPad: Datenbanken ansehen, SQL-Abfragen schreiben und ausführen (select, where, order by, group by, join), Daten ändern (insert, update, delete) und Tabellen anlegen – mit Beispieldatenbanken wie dem Pausenkiosk.",
+ "fach": "Informatik",
+ "jg": "8-13",
+ "summary": "grobe Aktivität: 10 % je erfolgreich ausgeführter SQL-Anweisung (höchstens 100 %)",
+ "layout": "geteilt",
+ "events": [
+  {
+   "name": "abfrage",
+   "text": "eine SELECT-Abfrage ohne Fehler ausgeführt"
+  },
+  {
+   "name": "where",
+   "text": "eine Abfrage mit Bedingung (where) ausgeführt"
+  },
+  {
+   "name": "sortiert",
+   "text": "eine Abfrage mit order by ausgeführt"
+  },
+  {
+   "name": "gruppiert",
+   "text": "eine Abfrage mit group by ausgeführt"
+  },
+  {
+   "name": "aggregat",
+   "text": "eine Abfrage mit count, sum, avg, min oder max ausgeführt"
+  },
+  {
+   "name": "like",
+   "text": "eine Abfrage mit like ausgeführt"
+  },
+  {
+   "name": "join",
+   "text": "eine Abfrage über mehrere Tabellen (join) ausgeführt"
+  },
+  {
+   "name": "eingefuegt",
+   "text": "Datensätze eingefügt (insert)"
+  },
+  {
+   "name": "geaendert",
+   "text": "Datensätze geändert (update)"
+  },
+  {
+   "name": "geloescht",
+   "text": "Datensätze gelöscht (delete)"
+  },
+  {
+   "name": "tabelle-angelegt",
+   "text": "eine Tabelle angelegt (create table)"
+  }
+ ],
+ "regeln": "QPad zeigt links Tabellen, Editor und Ergebnis. Datenbanken in QPad: pausenkiosk (Schueler: id, vorname, nachname, klasse, guthaben; Produkt: id, name, kategorie, preis, kalorien, vegan; Kauf: id, schueler_id, produkt_id, datum, pause, anzahl – 24 Schüler der 9a/9b/9c, 16 Produkte, 192 Käufe), chinook (Musikshop), terra (Geographie), world1 (Länder, Städte, Sprachen), schule1 (Schule), benutzer_buch (Bibliothek). Ohne Vorlage arbeitet QPad mit der Datenbank der zuletzt geöffneten Aufgabe (am Anfang pausenkiosk).\nJede App-Aufgabe mit Vorlage bekommt in QPad ein eigenes Skript (Reiter mit dem Titel der Aufgabe); die Vorlage gibt nur den Anfang vor – nie die Lösung hineinschreiben.\nDatenänderungen (insert, update, delete, create) bleiben erhalten, bis eine Aufgabe eine andere Datenbank lädt; Aufgaben, die aufeinander aufbauen, nennen dieselbe Datenbank.\nAbfragen in der Prüfung genau so schreiben, dass sie das erwartete Ergebnis liefern (Spaltennamen sind egal, die Spaltenreihenfolge zählt nicht, die Zeilenreihenfolge nur mit order by). Bei order by mit gleichen Werten eindeutig sortieren (zweite Sortierspalte), sonst ist die Reihenfolge nicht eindeutig.",
+ "vorlagen": "Erste Zeile „Datenbank: name“ (pausenkiosk, chinook, terra, world1, schule1, benutzer_buch oder „leer“) – danach optional SQL, das in den Editor kommt (Anfang der Lösung, Kommentare mit --, nie die Lösung). Oder eine eigene Datenbankdatei (.sqlite oder SQL-Dump) als Datei-Vorlage.",
+ "vorlageBeispiel": "Datenbank: pausenkiosk\n-- Name und Preis aller Getränke\nselect name, preis\nfrom Produkt",
+ "pruefung": "Eine oder mehrere Bedingungen, verbunden mit „ && “ (Teilpunkte = Anteil erfüllter Bedingungen): (1) eine SELECT-Abfrage – die zuletzt ausgeführte Abfrage der Schüler muss dasselbe Ergebnis liefern (Spaltennamen egal, Spaltenreihenfolge egal, Zeilenreihenfolge nur, wenn die Prüfabfrage order by enthält); (2) „daten: SELECT …“ – die Abfrage liefert auf der Datenbank der Schüler mindestens einen Datensatz (für insert, update, delete, create table), „daten: SELECT … => Wert“ – ihr erster Wert ist gleich (z. B. daten: select count(*) from Produkt => 17); (3) „muss: Wort“ – die zuletzt ausgeführte Anweisung enthält das Wort (z. B. muss: join, muss: group by).",
+ "pruefungBeispiel": "select name, preis from Produkt where kategorie = 'Getränk' && muss: where",
+ "pruefungsmodus": true,
+ "theme": {
+  "farben": {
+   "hell": {
+    "hintergrund": "#f4f5f7",
+    "flaeche": "#ffffff",
+    "schrift": "#1d2129",
+    "linien": "#dfe2e7",
+    "akzent1": "#1f5fbf",
+    "akzent2": "#1e7a46",
+    "knoepfe": "#1f5fbf",
+    "kopf": [
+     "#e6eefb",
+     "#e5f5ec"
+    ],
+    "kopfschrift": "#1d2129"
+   },
+   "dunkel": {
+    "hintergrund": "#16181d",
+    "flaeche": "#1e2128",
+    "schrift": "#e6e8ec",
+    "linien": "#343843",
+    "akzent1": "#5b9bff",
+    "akzent2": "#4cc283",
+    "knoepfe": "#2f6fd6",
+    "kopf": [
+     "#22324d",
+     "#1c3427"
+    ],
+    "kopfschrift": "#e6e8ec"
+   }
+  },
+  "stationen": "rund",
+  "bausteine": "leicht rund, dünn, Fläche",
+  "knoepfe": "rund, gefüllt",
+  "schrift": "schlicht",
+  "trenner": "Linie",
+  "muster": "Punkte",
+  "deko": "kleine Datenbank-Zylinder und Tabellenkärtchen an einem dünnen Faden"
+ },
+ "demo": "# Demo: QPad\nUntertitel: SQL-Abfragen am Pausenkiosk\nArt: Lernpfad\nKopfzeile: probe-App · Informatik\n\n## Station: Die Datenbank kennenlernen | select · from · where\nLinks läuft **QPad** mit der Datenbank des Pausenkiosks. Sie hat drei Tabellen: **Schueler** (vorname, nachname, klasse, guthaben), **Produkt** (name, kategorie, preis, kalorien, vegan) und **Kauf** (schueler_id, produkt_id, datum, pause, anzahl).\nTippe in QPad auf **Tabellen** und dort auf einen Tabellennamen: Du siehst die Spalten. Ein Tipp auf einen Spaltennamen fügt ihn in den Editor ein.\n\n### App-Aufgabe: Deine erste Abfrage\nSchreib in QPad `select * from Produkt;` und tippe auf **▶ Ausführen**. Unter dem Editor erscheinen alle Produkte des Kiosks.\nEreignis: abfrage\nTipp: Die Anweisung, in der der Cursor steht, ist grün markiert – genau sie wird ausgeführt.\nXP: 10\n\n### App-Aufgabe: Nur was ins Budget passt\nDu hast 1,50 € dabei. Lass dir **Name und Preis** aller Produkte anzeigen, die höchstens 1,50 € kosten. QPad prüft dein Ergebnis.\n```vorlage\nDatenbank: pausenkiosk\n-- Name und Preis aller Produkte bis 1,50 €\nselect name, preis\nfrom Produkt\n```\nPrüfung: select name, preis from Produkt where preis <= 1.5\nTipp: Mit where legst du eine Bedingung fest: where preis <= 1.5 (Kommazahlen mit Punkt).\nXP: 20\n\n### App-Aufgabe: Die Kalorien-Hitliste\nZeig die **drei Produkte mit den meisten Kalorien**: Name und Kalorien, das Größte zuerst.\nPrüfung: select name, kalorien from Produkt order by kalorien desc limit 3\nTipp: order by kalorien desc sortiert absteigend, limit 3 zeigt nur die ersten drei.\nXP: 20\n\n## Station: Zählen, verbinden, ändern | count · join · insert\n### App-Aufgabe: Wie oft wurde eingekauft?\nZähle mit `count(*)`, wie viele Einkäufe in der Tabelle **Kauf** stehen.\nEreignis: aggregat\nXP: 10\n\n### App-Aufgabe: Wer hat was gekauft?\nVerbinde **Kauf** und **Produkt** mit einem `join` und zeig für jeden Einkauf von **Schüler 1** den Produktnamen und das Datum.\nPrüfung: select p.name, k.datum from Kauf k join Produkt p on p.id = k.produkt_id where k.schueler_id = 1 && muss: join\nTipp: from Kauf join Produkt on Produkt.id = Kauf.produkt_id\nXP: 30\n\n### App-Aufgabe: Ein neues Produkt\nDer Kiosk verkauft jetzt **Muffins** (Kategorie Süßes, 1,60 €, 380 Kalorien, nicht vegan). Füge das Produkt mit `insert into` ein.\n```vorlage\nDatenbank: pausenkiosk\n-- neues Produkt\ninsert into Produkt (name, kategorie, preis, kalorien, vegan)\nvalues ( );\n```\nPrüfung: daten: select * from Produkt where name = 'Muffin' and preis = 1.6 and kalorien = 380\nTipp: Text in einfachen Anführungszeichen: 'Muffin', 'Süßes'. Für vegan schreibst du false.\nTipp: Etwas schiefgegangen? ☰ → Letzte Datenänderung rückgängig.\nXP: 20\n"
+}

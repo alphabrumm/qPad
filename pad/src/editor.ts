@@ -104,6 +104,7 @@ export class SqlEditor {
             }),
             EditorView.updateListener.of((u: ViewUpdate) => this.onUpdate(u)),
             this.parking.of([]),
+            this.lock.of([]),
         ];
 
         this.extensions = extensions;
@@ -151,6 +152,14 @@ export class SqlEditor {
         return this.module;
     }
 
+    /** schreibgeschützt (probe: Lehrkraft sieht den Stand an) */
+    private lock = new Compartment();
+    private locked = false;
+    setLocked(on: boolean) {
+        this.locked = on;
+        this.view.dispatch({ effects: this.lock.reconfigure(on ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : []) });
+    }
+
     createState(text: string): EditorState {
         return EditorState.create({ doc: text, extensions: this.extensions });
     }
@@ -159,6 +168,7 @@ export class SqlEditor {
     setState(state: EditorState) {
         this.silent = true;
         this.view.setState(state);
+        if (this.locked) this.setLocked(true);
         this.silent = false;
         this.compileNow();
     }

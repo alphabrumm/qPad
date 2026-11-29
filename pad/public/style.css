@@ -879,3 +879,12 @@ html[data-layout="tabs"] .toast { bottom: calc(72px + env(safe-area-inset-bottom
 .lp-edit-fab { position: absolute; right: 16px; bottom: 16px; z-index: 5; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #1f1b2e; background: #f6c434; color: #1f1b2e; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); padding: 0; }
 .lp-edit-fab svg { width: 26px; height: 26px; }
 .lp-edit-fab:active { transform: scale(.94); }
+
+/* ---------- QPad als probe-App (?probeapp=1): probe hält den Stand – keine Projekte, Dateien und Lernpfade ---------- */
+:root[data-probeapp] #btnDownload, :root[data-probeapp] #savedLocal,
+:root[data-probeapp] .qp-drawer-body > h2:first-child, :root[data-probeapp] #drawerNew, :root[data-probeapp] #drawerOpen,
+:root[data-probeapp] #drawerSave, :root[data-probeapp] #drawerShare, :root[data-probeapp] #drawerRename,
+:root[data-probeapp] .qp-menu-group, :root[data-probeapp] #projectList,
+:root[data-probeapp] #drawerImport, :root[data-probeapp] #drawerExportDb { display: none !important; }
+:root[data-probeapp] #projectName { pointer-events: none; }
+.probe-note { padding: 6px 10px; font-size: 13px; color: var(--muted); }

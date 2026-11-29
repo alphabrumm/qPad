@@ -79,6 +79,26 @@ Alle folgen Hell/Dunkel/System; Flach/Hacker/Pink mit spitzen Ecken, feinen Lini
   später über **☰ → Demo laden**. Quelle der Datenbank: `vorlagen-quellen/pausenkiosk.sql`
   (erzeugt mit `erzeuge_pausenkiosk.py`, in QPad importiert und als .sqlite exportiert).
 
+## QPad als probe-App (probe, Lernpfade, Challenges, Prüfungen)
+
+probe (probe.pandapy.de) bindet QPad als **probe-App mit eigener Adresse** ein (Protokoll „probe-app“, PathFinder `docs/PROBE-APPS.md`):
+probe öffnet `…/?probeapp=1` links neben einem Lernpfad bzw. bildschirmfüllend in einer Prüfung. Code: `src/probeapp.ts`.
+
+* **Steckbrief** `public/probe-app.json` (Name, Ereignisse, Vorlagen, Prüfungen, Design, **Demo-Lernpfad**). probe lädt ihn von der App
+  (deshalb muss die Datei per CORS abrufbar sein – GitHub Pages erlaubt das); eine Kopie liegt in probe unter `apps/qpad.json`
+  (nach Änderungen dorthin kopieren).
+* **Ohne eigenen Speicher**: keine Projektliste, keine Projektdateien, keine Lernpfade im Menü – probe hält den Stand
+  (Vorlage, Skripte, ausgeführte Datenänderungen, letzte Abfrage mit Prüfwerten des Ergebnisses; beim Laden wird die Vorlage geöffnet
+  und die Datenänderungen werden wiederholt).
+* **Ereignisse**: `abfrage`, `where`, `sortiert`, `gruppiert`, `aggregat`, `like`, `join`, `eingefuegt`, `geaendert`, `geloescht`, `tabelle-angelegt`.
+* **Vorlage** einer App-Aufgabe: erste Zeile `Datenbank: pausenkiosk` (Vorlagen aus `vorlagen/`, `leer`), danach SQL für den Editor –
+  oder eine Datenbankdatei als data:-URL. Jede Aufgabe bekommt ein eigenes Skript (Reiter mit ihrem Titel).
+* **Prüfung** (mit ` && ` verbunden, Teilpunkte = Anteil erfüllter Bedingungen): eine SELECT-Abfrage (die zuletzt ausgeführte Abfrage
+  liefert dasselbe Ergebnis; Spaltennamen und -reihenfolge egal, Zeilenreihenfolge nur mit `order by`), `daten: SELECT …` (liefert
+  mindestens einen Datensatz), `daten: SELECT … => Wert` (erster Wert gleich), `muss: Wort` (Wort in der zuletzt ausgeführten Anweisung).
+* **Prüfungsmodus** (`exam`): keine Ereignisse, kein „gelöst“, keine Prüfung auf dem Schülergerät; bewertet wird bei der Lehrkraft
+  mit `check` am schreibgeschützt geladenen Stand.
+
 ## Vervollständigung
 
 Nach `from ` bzw. `join ` (getippt, über die Symbolleiste oder per Vervollständigung) öffnet sich sofort die Liste
