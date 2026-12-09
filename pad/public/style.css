@@ -888,3 +888,6 @@ html[data-layout="tabs"] .toast { bottom: calc(72px + env(safe-area-inset-bottom
 :root[data-probeapp] #drawerImport, :root[data-probeapp] #drawerExportDb { display: none !important; }
 :root[data-probeapp] #projectName { pointer-events: none; }
 .probe-note { padding: 6px 10px; font-size: 13px; color: var(--muted); }
+/* Lösungsansicht für die Lehrkraft (probe): Band „Musterlösung“ */
+:root[data-solution]::after { content: "✓ Musterlösung – nur ansehen"; position: fixed; left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 80;
+  padding: 7px 16px; border-radius: 999px; background: #2e8b57; color: #fff; font: 700 14px system-ui, sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); pointer-events: none; }

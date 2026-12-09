@@ -121,6 +121,9 @@ export class ProbeBridge {
         } else if (d.action == "task") {
             const t = d.task || {};
             this.loading = this.loading.then(() => this.openTask(t)).catch(e => console.warn(e));
+        } else if (d.action == "loesung") { // Lösungsansicht der Lehrkraft (probe v4): nichts speichern
+            const t = d.task || {};
+            this.loading = this.loading.then(async () => { const r = await this.showLoesung(t); this.post({ action: "loesung-ok", task: String(t.id ?? ""), ...r }); }).catch(e => { console.warn(e); this.post({ action: "loesung-ok", task: String(t.id ?? ""), ok: false, note: String(e?.message ?? e).slice(0, 120) }); });
         } else if (d.action == "flush") {
             const req = String(d.req ?? "");
             this.loading.then(() => this.sendState(req));
@@ -288,6 +291,33 @@ export class ProbeBridge {
         if (a.isTabs()) a.setView("code");
         if (!this.exam && this.task.title) a.toast(`Aufgabe „${this.task.title}“ geöffnet${this.task.pruefung ? " – QPad prüft dein Ergebnis." : "."}`, 3000);
         this.changed();
+    }
+
+    // ------------------------------------------------------------------ Lösungsansicht (probe v4)
+
+    /** Musterlösung zeigen: frische Datenbank der Vorlage, Lösungs-SQL aus dem ```loesung-Block (sonst die SELECT-Abfragen der Prüfung)
+     *  als Skript „Musterlösung“ ausführen, Ergebnis zeigen – schreibgeschützt, ohne den Stand zu ändern oder zu melden. */
+    async showLoesung(t: any): Promise<{ ok: boolean, note: string }> {
+        const a = this.app;
+        let sql = String(t.loesung ?? "").replace(/\r\n?/g, "\n").trim();
+        if (!sql) sql = String(t.pruefung ?? "").split(/\s*&&\s*/).map(s => s.trim()).filter(c => c && !/^(muss|daten)\s*:/i.test(c) && isQuery(c)).map(c => c.replace(/;+\s*$/, "") + ";").join("\n\n");
+        if (!sql) return { ok: false, note: "kein Lösungs-SQL (Lösungsblock bzw. SELECT-Abfrage in der Prüfung)" };
+        this.readonly = true; this.task = null; clearTimeout(this.timer); // ab jetzt meldet die Brücke nichts mehr
+        const v = await this.parseVorlage(String(t.vorlage ?? ""));
+        const bytes = v.db ? await this.dbBytes(v.db) : null;
+        const p = newProject("QPad");
+        p.scripts = [{ name: "Musterlösung", text: sql }];
+        p.activeScript = 0;
+        p.template = bytes ? bytes.slice() : null;
+        p.database = bytes;
+        p.templateName = v.db?.name || "leere Datenbank";
+        await a.setProject(p);
+        a.editor.setLocked(false);
+        await a.run(true);
+        a.editor.setLocked(true);
+        document.documentElement.dataset.solution = "1";
+        const bad = document.querySelectorAll("#results .result-block.error").length;
+        return { ok: !bad, note: bad ? `${bad} Anweisung(en) der Musterlösung mit Fehler` : "Musterlösung ausgeführt" };
     }
 
     // ------------------------------------------------------------------ Ausführen (von App.run gemeldet)
